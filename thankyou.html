@@ -1,139 +1,111 @@
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Thank You - VoltEdge Pump</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thank You - VoltEdge Pump</title>
 
-    <!-- Meta Pixel Code -->
-    <script>
-      !(function (f, b, e, v, n, t, s) {
-        if (f.fbq) return;
+  <!-- Meta Pixel Code -->
+  <script>
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
 
-        n = f.fbq = function () {
-          n.callMethod
-            ? n.callMethod.apply(n, arguments)
-            : n.queue.push(arguments);
-        };
+      n = f.fbq = function () {
+        n.callMethod
+          ? n.callMethod.apply(n, arguments)
+          : n.queue.push(arguments);
+      };
 
-        if (!f._fbq) f._fbq = n;
+      if (!f._fbq) f._fbq = n;
 
-        n.push = n;
-        n.loaded = !0;
-        n.version = "2.0";
-        n.queue = [];
+      n.push = n;
+      n.loaded = true;
+      n.version = "2.0";
+      n.queue = [];
 
-        t = b.createElement(e);
-        t.async = !0;
-        t.src = v;
+      t = b.createElement(e);
+      t.async = true;
+      t.src = v;
 
-        s = b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t, s);
-      })(
-        window,
-        document,
-        "script",
-        "https://connect.facebook.net/en_US/fbevents.js"
-      );
+      s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    })(
+      window,
+      document,
+      "script",
+      "https://connect.facebook.net/en_US/fbevents.js"
+    );
 
-      /* Initialize VoltEdge Meta Pixel */
-      fbq("init", "808354481549541");
+    const pixelId = "808354481549541";
+    let order = null;
 
-      /* Track page views */
-      fbq("track", "PageView");
+    /* Retrieve submitted order information */
+    try {
+      const savedOrder = sessionStorage.getItem("voltedgeOrder");
 
-      /* Track successfully submitted cash-on-delivery orders */
-      try {
-        const savedOrder =
-          sessionStorage.getItem("voltedgeOrder");
-
-        if (savedOrder) {
-          /* Remove stored data to prevent repeat tracking */
-          sessionStorage.removeItem("voltedgeOrder");
-
-          const order = JSON.parse(savedOrder);
-
-          /* Validate order currency */
-          const validCurrency =
-            ["NGN", "GHS"].includes(order.currency);
-
-          /* Validate order value */
-          const validValue =
-            Number.isFinite(order.value) &&
-            order.value > 0;
-
-          /* Send Meta Lead event */
-          if (validCurrency && validValue) {
-            fbq("track", "Lead", {
-              value: order.value,
-              currency: order.currency,
-              content_name: "VoltEdge Cordless Water Pump",
-            });
-          }
-        }
-      } catch (error) {
-        console.warn(
-          "VoltEdge Lead tracking data is unavailable."
-        );
+      if (savedOrder) {
+        order = JSON.parse(savedOrder);
+        sessionStorage.removeItem("voltedgeOrder");
       }
-    </script>
+    } catch (error) {
+      console.warn("VoltEdge order information unavailable.");
+    }
 
-    <noscript>
-      <img
-        height="1"
-        width="1"
-        style="display: none"
-        src="https://www.facebook.com/tr?id=808354481549541&ev=PageView&noscript=1"
-        alt=""
-      />
-    </noscript>
+    /* Validate customer matching information */
+    const matchingData = {};
 
-    <!-- End Meta Pixel Code -->
+    if (order && typeof order.email === "string") {
+      const email = order.email.trim().toLowerCase();
 
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        background: #f9f9f9;
-        color: #333;
-        padding: 50px 20px;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        matchingData.em = email;
       }
+    }
 
-      .thank-you-box {
-        background: white;
-        border-radius: 10px;
-        padding: 30px;
-        max-width: 500px;
-        margin: auto;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    if (order && typeof order.phone === "string") {
+      const phone = order.phone.replace(/\D/g, "");
+
+      if (/^\d{7,15}$/.test(phone)) {
+        matchingData.ph = phone;
       }
+    }
 
-      h1 {
-        color: #0c6b2f;
+    /* Initialize Pixel with available matching information */
+    fbq("init", pixelId, matchingData);
+
+    /* Track page view */
+    fbq("track", "PageView");
+
+    /* Validate and track successful order submission */
+    if (order) {
+      const value = Number(order.value);
+      const currency = order.currency;
+
+      if (
+        Number.isFinite(value) &&
+        value > 0 &&
+        ["NGN", "GHS"].includes(currency)
+      ) {
+        fbq("track", "Lead", {
+          value: value,
+          currency: currency,
+          content_name: "VoltEdge Cordless Water Pump"
+        });
+      } else {
+        console.warn("Lead event skipped: invalid order value or currency.");
       }
+    }
+  </script>
+  <!-- End Meta Pixel Code -->
+</head>
 
-      p {
-        font-size: 18px;
-        line-height: 1.5;
-      }
-
-      .phone {
-        font-weight: bold;
-        font-size: 20px;
-        margin-top: 15px;
-        color: #d62828;
-      }
-    </style>
-  </head>
-
-  <body>
-    <div class="thank-you-box">
-      <h1>&#10003; Thank You for Ordering the VoltEdge Pump!</h1>
-
-      <p>
-        Our agent will reach out to you shortly to confirm your order.
-      </p>
-    </div>
-  </body>
+<body>
+  <main>
+    <h1>Thank You!</h1>
+    <p>Your order information has been received successfully.</p>
+    <p>We will contact you using the details you provided.</p>
+    <a href="index.html">Return to Home</a>
+  </main>
+</body>
 </html>
