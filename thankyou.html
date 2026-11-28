@@ -77,7 +77,7 @@
     /* Track page view */
     fbq("track", "PageView");
 
-    /* Validate and track successful order submission */
+    /* Track successful order submission as Purchase */
     if (order) {
       const value = Number(order.value);
       const currency = order.currency;
@@ -87,13 +87,13 @@
         value > 0 &&
         ["NGN", "GHS"].includes(currency)
       ) {
-        fbq("track", "Lead", {
+        fbq("track", "Purchase", {
           value: value,
           currency: currency,
           content_name: "VoltEdge Cordless Water Pump"
         });
       } else {
-        console.warn("Lead event skipped: invalid order value or currency.");
+        console.warn("Purchase event skipped: invalid order value or currency.");
       }
     }
   </script>
